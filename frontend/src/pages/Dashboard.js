@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import axios from "axios";
 import Navbar from "../components/Navbar";
 import Sidebar from "../components/Sidebar";
@@ -14,23 +14,38 @@ const Dashboard = () => {
         localStorage.getItem("userInfo") || '{"name":"User","role":"user"}'
     );
 
-    useEffect(() => { fetchData(); }, []);
-
-    const fetchData = async () => {
+    const fetchData = useCallback(async () => {
         try {
-            const config = { headers: { Authorization: `Bearer ${userInfo.token}` } };
-            const productsData = await axios.get("http://localhost:5000/api/products", config);
+            const config = {
+                headers: {
+                    Authorization: `Bearer ${userInfo.token}`,
+                },
+            };
+
+            const productsData = await axios.get(
+                "http://localhost:5000/api/products",
+                config
+            );
+
             setProducts(productsData.data);
+
             if (userInfo?.role === "admin") {
                 const [usersData, ordersData] = await Promise.all([
                     axios.get("http://localhost:5000/api/users", config),
                     axios.get("http://localhost:5000/api/orders", config),
                 ]);
+
                 setUsers(usersData.data);
                 setOrders(ordersData.data);
             }
-        } catch (error) { console.log(error); }
-    };
+        } catch (error) {
+            console.log(error);
+        }
+    }, [userInfo]);
+
+    useEffect(() => {
+        fetchData();
+    }, [fetchData]);
 
     const placeOrder = async (product) => {
         try {
