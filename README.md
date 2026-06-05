@@ -8,6 +8,7 @@ A full-stack Admin Panel built with the MERN Stack.
 
 * React.js
 * React Router
+* 
 * Axios
 * Bootstrap
 
